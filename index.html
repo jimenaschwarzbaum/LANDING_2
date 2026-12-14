@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>trasluz — Patrimonio artístico oculto</title>
+<style>
+  /* ---------- Tipografías ---------- */
+  @font-face { font-family: "Odisseia"; src: url("font/OdisseiaTest-Light.otf") format("opentype"); font-weight: 300; font-style: normal; }
+  @font-face { font-family: "Odisseia"; src: url("font/OdisseiaTest-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "Odisseia"; src: url("font/OdisseiaTest-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; }
+  @font-face { font-family: "Odisseia"; src: url("font/OdisseiaTest-Black.otf") format("opentype"); font-weight: 900; font-style: normal; }
+
+  /*
+    Todo se posiciona con la unidad --u = 1px del diseño de referencia (906px de ancho),
+    escalada al ancho de la ventana. Así la composición se mantiene igual en cualquier pantalla.
+  */
+  :root {
+    --u: calc(100vw / 906);
+    --ink: #1a1a1a;
+    --logo: #4d4d4d;
+    --ph: #c9c9c9;       /* gris de los placeholders */
+    --ph-dark: #b5b5b5;
+    --mono: "Odisseia", "Courier New", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #fff; color: var(--ink); font-family: var(--sans); overflow-x: hidden; }
+
+  section { position: relative; width: 100%; overflow: hidden; }
+  .abs { position: absolute; }
+
+  /* ---------- Elementos comunes ---------- */
+  .mono {
+    font-family: var(--mono);
+    font-size: calc(9 * var(--u));
+    line-height: 1.15;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .logo {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: calc(40 * var(--u));
+    letter-spacing: -0.02em;
+    color: var(--logo);
+    line-height: 1;
+  }
+
+  .lead {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: calc(22 * var(--u));
+    line-height: calc(28 * var(--u));
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: calc(1.3 * var(--u));
+    text-underline-offset: calc(5 * var(--u));
+    z-index: 10;
+  }
+
+  .ph { background: var(--ph); width: 100%; height: 100%; }
+
+  /* Ficha de obra: imagen + pie con año / título / autor */
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: calc(3 * var(--u)) calc(3 * var(--u)) 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 calc(4 * var(--u)) rgba(0,0,0,0.04);
+  }
+  .card .ph { flex: 1; }
+  .card .cap {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: calc(5 * var(--u));
+    letter-spacing: 0.04em;
+    color: #555;
+    padding: calc(3 * var(--u)) calc(4 * var(--u));
+    white-space: nowrap;
+    overflow: hidden;
+    gap: calc(4 * var(--u));
+  }
+  .card.translucent { opacity: 0.85; }
+
+  /* ---------- 1. Portada ---------- */
+  .hero { height: calc(570 * var(--u)); }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero .mono, .hero .logo { z-index: 2; }
+
+  /* ---------- 2. Intro ---------- */
+  .intro { aspect-ratio: 16 / 9; background: #e6e6e6; }
+  .intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+
+  /* ---------- 3. Implantación ---------- */
+  .site { height: calc(427 * var(--u)); background: #f2f2b1; }
+  .site-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .site .lead { text-decoration-color: var(--ink); }
+
+  /* ---------- 4. Experiencia ---------- */
+  .experience { height: calc(575 * var(--u)); background: #fff; }
+
+  /* Carrusel de la sala: videos e imágenes recortados para llenar el cuadro */
+  .carousel { overflow: hidden; background: var(--ph); }
+  .carousel .slide {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;            /* recorta para que entre sin deformarse */
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  .carousel .slide.active { opacity: 1; }
+  #sala-carousel.in { opacity: 0.9; }   /* cuadro izquierdo al 90% (se aplica al terminar de aparecer) */
+  .carousel video.slide { transform: scale(1.05); }  /* oculta el borde claro que traen los videos */
+
+  /* Paneo lento de las imágenes sobre la parte recortada.
+     Se anima en ambos ejes: en imágenes apaisadas se desliza en horizontal,
+     en las cuadradas en vertical (el eje sin recorte no se mueve). */
+  .carousel img.slide.pan-fwd { animation: pan-fwd var(--pan-time, 8s) linear forwards; }
+  .carousel img.slide.pan-back { animation: pan-back var(--pan-time, 8s) linear forwards; }
+  @keyframes pan-fwd  { from { object-position: 0% 0%; }     to { object-position: 100% 100%; } }
+  @keyframes pan-back { from { object-position: 100% 100%; } to { object-position: 0% 0%; } }
+
+  /* ---------- 5. Contracara ---------- */
+  .layers { aspect-ratio: 16 / 9; background: #e6e6e6; }
+
+  /* Loop con fundido: el video se desvanece al fondo antes de reiniciarse */
+  .closing { aspect-ratio: 2 / 1; background: #e6e6e6; }   /* gris del video */
+
+  .loop-fade { transition: opacity 0.8s ease; }
+  .loop-fade.fading { opacity: 0; }
+
+  /* ---------- 6. Pie ---------- */
+  .footer { height: calc(219 * var(--u)); background: #fff; }
+
+  /* ---------- Animación al hacer scroll ---------- */
+  .reveal { opacity: 0; transform: translateY(calc(18 * var(--u))); transition: opacity .9s ease, transform .9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .card.translucent.reveal.in { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+  <!-- 1. PORTADA -->
+  <section class="hero">
+    <img src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797262020/portada.jpg" alt="Pabellón trasluz entre los árboles">
+    <div class="abs mono" style="left:calc(48*var(--u)); top:calc(137*var(--u));">G8</div>
+    <div class="abs mono" style="left:calc(304*var(--u)); top:calc(137*var(--u));">Patrimonio artístico<br>oculto</div>
+    <div class="abs logo" style="left:calc(462*var(--u)); top:calc(128*var(--u));">trasluz</div>
+    <div class="abs mono" style="right:calc(42*var(--u)); top:calc(137*var(--u));">2026</div>
+  </section>
+
+  <!-- 2. INTRO -->
+  <section class="intro">
+    <video class="intro-video" src="https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262605/video-obras.mp4" autoplay muted loop playsinline preload="auto"></video>
+
+    <p class="abs lead reveal" style="left:calc(58*var(--u)); bottom:calc(48*var(--u)); width:calc(300*var(--u));">
+      Trasluz ilumina la contracara del museo. Rescata el patrimonio artístico de CABA que permanece almacenado y explora sus capas ocultas.
+    </p>
+  </section>
+
+  <!-- 3. IMPLANTACIÓN -->
+  <section class="site">
+    <img class="site-img" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797262019/planta.svg" alt="Implantación: ampliación del MOA">
+    <p class="abs lead reveal" style="left:calc(62*var(--u)); top:calc(328*var(--u)); width:calc(170*var(--u));">
+      Una ampliación del MOA
+    </p>
+    <div class="abs mono" style="left:calc(785*var(--u)); top:calc(383*var(--u));">Implantación</div>
+  </section>
+
+  <!-- 4. EXPERIENCIA -->
+  <section class="experience">
+    <div class="abs mono reveal" style="left:calc(65*var(--u)); top:calc(76*var(--u));">Una experiencia integral de<br>visita, exhibición y estudio.</div>
+    <div class="abs carousel reveal" id="sala-carousel" style="left:calc(61*var(--u)); top:calc(125*var(--u)); width:calc(498*var(--u)); height:calc(389*var(--u));"></div>
+    <div class="abs carousel reveal" id="web-carousel" style="left:calc(575*var(--u)); top:calc(125*var(--u)); width:calc(283*var(--u)); height:calc(389*var(--u));"></div>
+    <div class="abs mono" style="left:calc(59*var(--u)); top:calc(528*var(--u));">Sala de exhibición<span style="margin-left:calc(24*var(--u))">PB.</span></div>
+  </section>
+
+  <!-- 5. CONTRACARA -->
+  <section class="layers">
+    <video class="intro-video loop-fade" src="https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262590/video-fin.mp4" autoplay muted playsinline preload="auto"></video>
+
+    <p class="abs lead reveal" style="left:calc(58*var(--u)); bottom:calc(48*var(--u)); width:calc(300*var(--u));">
+      Resignificar el museo. Una nueva forma de relacionarnos con el patrimonio artístico de nuestro país.
+    </p>
+  </section>
+
+  <!-- 6. CIERRE -->
+  <section class="closing">
+    <video class="intro-video loop-fade" src="https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262235/video-cierrelogo.mp4" autoplay muted playsinline preload="auto"></video>
+  </section>
+
+  <!-- 7. PIE -->
+  <section class="footer">
+    <div class="abs mono" style="left:calc(304*var(--u)); top:calc(100*var(--u));">Patrimonio artístico<br>oculto</div>
+    <div class="abs logo" style="left:calc(462*var(--u)); top:calc(91*var(--u));">trasluz</div>
+  </section>
+
+<script>
+  // Aparición suave de los elementos al entrar en pantalla
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---------- Videos en loop con fundido entre el final y el reinicio ----------
+  document.querySelectorAll('video.loop-fade').forEach(v => {
+    const FADE = 0.8;   // segundos antes del final en que empieza el fundido (igual que en el CSS)
+    const watch = () => {
+      if (v.duration && !v.paused && v.duration - v.currentTime <= FADE) v.classList.add('fading');
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+    v.addEventListener('ended', () => {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+      v.classList.remove('fading');   // vuelve a aparecer con fundido
+    });
+  });
+
+
+  // ---------- Carruseles automáticos de la sala de exhibición ----------
+  // Cada carrusel recibe una lista de piezas:
+  //   { type: 'image', src }                     → se muestra IMAGE_TIME ms mientras se desliza
+  //   { type: 'video', src }                     → se reproduce completo
+  //   { type: 'video', src, start, dur }         → reproduce solo un fragmento (segundos)
+  // Las piezas con el mismo video comparten un único elemento <video> (se descarga una vez).
+  const IMAGE_TIME = 7000;   // ms que se muestra cada imagen (mientras se desliza)
+  const FADE_TIME = 1200;    // ms del fundido entre piezas (igual que en el CSS)
+  const VIDEO_MAX = 15000;   // tiempo máximo de seguridad por video completo
+
+  function makeCarousel(box, playlist) {
+    const elements = {};      // un elemento por archivo
+    let imageCount = 0;       // para alternar la dirección del paneo
+
+    playlist.forEach(item => {
+      if (!elements[item.src]) {
+        const el = document.createElement(item.type === 'video' ? 'video' : 'img');
+        el.className = 'slide';
+        el.dataset.src = item.src;
+        if (item.type === 'video') { el.muted = true; el.playsInline = true; el.preload = 'auto'; }
+        else { el.alt = ''; el.decoding = 'async'; }
+        box.appendChild(el);
+        elements[item.src] = el;
+      }
+      item.el = elements[item.src];
+    });
+
+    const load = el => { if (!el.getAttribute('src')) el.src = el.dataset.src; };
+    // Deja el video ya posicionado en el inicio de su fragmento, mientras está oculto
+    const prepare = item => {
+      load(item.el);
+      if (item.type === 'video' && !item.el.classList.contains('active')) {
+        const seek = () => { item.el.currentTime = item.start || 0; };
+        item.el.readyState >= 1 ? seek() : item.el.addEventListener('loadedmetadata', seek, { once: true });
+      }
+    };
+
+    let current = -1, timer = null;
+
+    function show(i) {
+      clearTimeout(timer);
+      const prevItem = playlist[current];
+      const item = playlist[i];
+      const el = item.el;
+      const nextItem = playlist[(i + 1) % playlist.length];
+      load(el);
+
+      el.classList.add('active');
+      if (prevItem && prevItem.el !== el) {
+        const prev = prevItem.el;
+        prev.classList.remove('active');
+        // Cuando terminó de desvanecerse: pausar/limpiar y preparar la próxima pieza
+        setTimeout(() => {
+          if (prev.tagName === 'VIDEO') prev.pause();
+          else prev.classList.remove('pan-fwd', 'pan-back');
+          prepare(nextItem);
+        }, FADE_TIME + 100);
+      } else {
+        prepare(nextItem);
+      }
+      current = i;
+
+      const next = () => show((i + 1) % playlist.length);
+      if (item.type === 'video') {
+        el.onended = null;
+        if (item.dur) {
+          // Fragmento: si todavía no se posicionó, lo hace ahora
+          if (Math.abs(el.currentTime - (item.start || 0)) > 0.5) el.currentTime = item.start || 0;
+          timer = setTimeout(next, item.dur * 1000);
+        } else {
+          el.currentTime = 0;
+          el.onended = next;
+          timer = setTimeout(next, VIDEO_MAX);
+        }
+        el.play().catch(() => {});
+      } else {
+        // El paneo dura también los fundidos de entrada y salida, para que nunca se vea quieta
+        el.style.setProperty('--pan-time', (IMAGE_TIME + FADE_TIME * 2) + 'ms');
+        el.classList.remove('pan-fwd', 'pan-back');
+        void el.offsetWidth;   // reinicia la animación
+        el.classList.add(imageCount++ % 2 === 0 ? 'pan-fwd' : 'pan-back');
+        timer = setTimeout(next, IMAGE_TIME);
+      }
+    }
+
+    show(0);
+  }
+
+  // Cuadro izquierdo: videos del edificio intercalados con las imágenes "glare"
+  (function () {
+    const videos = [
+      'https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262596/video-edificio1.mp4',
+      'https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262603/video-edificio2.mp4',
+      'https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262605/video-edificio3.mp4',
+      'https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262597/video-edificio4.mp4'
+    ];
+    // Imágenes en Cloudinary (las que no tienen URL se cargan desde la carpeta img/)
+    const CLD = 'https://res.cloudinary.com/wvdv5xhd/image/upload/';
+    const images = [
+      CLD + 'v1797261722/glare_prueba7.jpg',  CLD + 'v1797261768/glare_prueba9.jpg',
+      CLD + 'v1797261768/glare_prueba11.jpg', CLD + 'v1797261768/glare_prueba12.jpg',
+      CLD + 'v1797261768/glare_prueba13.jpg', CLD + 'v1797261768/glare_prueba16.jpg',
+      CLD + 'v1797261769/glare_prueba18.jpg', CLD + 'v1797261769/glare_prueba19.jpg',
+      CLD + 'v1797261769/glare_prueba20.jpg', CLD + 'v1797261769/glare_prueba21.jpg',
+      CLD + 'v1797261769/glare_prueba22.jpg', CLD + 'v1797261769/glare_prueba24.jpg',
+      CLD + 'v1797261769/glare_prueba25.jpg', CLD + 'v1797261770/glare_prueba27.jpg',
+      CLD + 'v1797261770/glare_prueba28.jpg', CLD + 'v1797262019/prueba_glare29.jpg',
+      CLD + 'v1797261772/glare_prueba30.jpg', CLD + 'v1797261770/glare_prueba31.jpg',
+      CLD + 'v1797261770/glare_prueba32.jpg'
+    ].map(f => f.startsWith('http') ? f : `img/${f}`);   // las URLs completas se usan tal cual
+
+    const playlist = [];
+    images.forEach((src, i) => {
+      playlist.push({ type: 'video', src: videos[i % videos.length] });
+      playlist.push({ type: 'image', src });
+    });
+    makeCarousel(document.getElementById('sala-carousel'), playlist);
+  })();
+
+  // Cuadro derecho: fragmentos del video web intercalados con las fotos web
+  (function () {
+    const WEB = 'https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262608/video-web.mp4';
+    // Fragmentos de distintas partes del video (inicio y duración en segundos), en orden salteado
+    const clips = [
+      { start: 1,    dur: 3 },
+      { start: 11,   dur: 3 },
+      { start: 5,    dur: 3 },
+      { start: 14.2, dur: 3 },
+      { start: 8,    dur: 3 },
+      { start: 13.5, dur: 3 },
+      { start: 2.5,  dur: 3 },
+      { start: 15,   dur: 2.4 },
+      { start: 6.5,  dur: 3 },
+      { start: 9.5,  dur: 3 },
+      { start: 13,   dur: 3 },
+      { start: 3.5,  dur: 3 }
+    ];
+    // Fotos web en Cloudinary (las que no tienen URL se cargan desde la carpeta img/)
+    const CLD = 'https://res.cloudinary.com/wvdv5xhd/image/upload/';
+    const photos = [
+      CLD + 'v1797262020/web1.jpg',  CLD + 'v1797262021/web2.jpg',
+      CLD + 'v1797262021/web3.jpg',  CLD + 'v1797262021/web4.jpg',
+      CLD + 'v1797262021/web5.jpg',  CLD + 'v1797262019/web6.jpg',
+      CLD + 'v1797262019/web7.jpg',  CLD + 'v1797262020/web8.jpg',
+      CLD + 'v1797262020/web9.jpg',  CLD + 'v1797262021/web10.jpg',
+      CLD + 'v1797262021/web11.jpg', CLD + 'v1797262021/web12.jpg'
+    ].map(f => f.startsWith('http') ? f : `img/${f}`);
+
+    const playlist = [];
+    photos.forEach((src, i) => {
+      playlist.push({ type: 'video', src: WEB, ...clips[i % clips.length] });
+      playlist.push({ type: 'image', src });
+    });
+    makeCarousel(document.getElementById('web-carousel'), playlist);
+  })();
+</script>
+</body>
+</html>
