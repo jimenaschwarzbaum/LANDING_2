@@ -97,15 +97,15 @@
   .intro { aspect-ratio: 16 / 9; background: #e6e6e6; }
   .intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 
-  /* ---------- Collage MOA ----------
-     Posición (--x, --y) y ancho (--w) en unidades del diseño; el alto sale de la proporción
-     de cada foto (--r), así no se recortan. La separación entre fotos vecinas es siempre 10. */
-  .collage { aspect-ratio: 16 / 9; background: #fff; }
-  .collage img {
-    position: absolute; display: block;
-    left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
-    width: calc(var(--w) * var(--u)); aspect-ratio: var(--r); object-fit: cover;
-  }
+  /* ---------- Tira MOA ----------
+     Fila de fotos que avanza sin parar. El grupo de fotos se duplica por JS y la tira se
+     desplaza exactamente un grupo, así el reinicio no se nota.
+     Velocidad: --strip-time es lo que tarda en pasar el grupo completo (más alto = más lento). */
+  .strip { --strip-time: 93s; aspect-ratio: 16 / 9; background: #fff; display: flex; align-items: center; }
+  .strip-track { display: flex; flex: none; width: max-content; animation: strip var(--strip-time) linear infinite; will-change: transform; }
+  .strip-group { display: flex; flex: none; gap: calc(10 * var(--u)); padding-right: calc(10 * var(--u)); }
+  .strip-group img { display: block; flex: none; height: calc(390 * var(--u)); width: calc(390 * var(--r) * var(--u)); object-fit: cover; }
+  @keyframes strip { to { transform: translateX(-50%); } }
 
   /* ---------- 3. Implantación ---------- */
   .site { height: calc(427 * var(--u)); background: #f2f2b1; }
@@ -138,7 +138,7 @@
   .layers { aspect-ratio: 16 / 9; background: #e6e6e6; }
 
   /* Loop con fundido: el video se desvanece al fondo antes de reiniciarse */
-  .closing { aspect-ratio: 2 / 1; background: #e6e6e6; }   /* gris del video */
+  .closing { height: 100vh; height: 100svh; background: #e6e6e6; }   /* gris del video */
 
   .loop-fade { transition: opacity 0.8s ease; }
   .loop-fade.fading { opacity: 0; }
@@ -148,6 +148,7 @@
   .reveal { opacity: 0; transform: translateY(calc(18 * var(--u))); transition: opacity .9s ease, transform .9s ease; }
   .reveal.in { opacity: 1; transform: none; }
   .card.translucent.reveal.in { opacity: 0.85; }
+
 </style>
 </head>
 <body>
@@ -170,18 +171,20 @@
     </p>
   </section>
 
-  <!-- COLLAGE MOA -->
-  <section class="collage">
-    <!-- Bloque izquierdo -->
-    <img class="reveal" style="--x:138; --y:53; --w:230; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797306341/MOA5.jpg" alt="Edificio del MOA">
-    <img class="reveal" style="--x:58; --y:235.5; --w:310; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797306341/MOA1.jpg" alt="Esculturas del MOA sobre pallets azules">
-    <!-- Bloque central -->
-    <img class="reveal" style="--x:378; --y:41; --w:130; --r:3/4" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797306341/MOA2.jpg" alt="Hileras de esculturas a los lados del camino">
-    <img class="reveal" style="--x:378; --y:224.3; --w:130; --r:335/597" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797306341/MOA4.jpg" alt="Sendero del parque con una escultura">
-    <!-- Bloque derecho -->
-    <img class="reveal" style="--x:518; --y:49; --w:120; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797306341/MOA6.jpg" alt="Acceso y edificio del MOA">
-    <img class="reveal" style="--x:518; --y:149; --w:330; --r:739/415" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797306341/MOA3.jpg" alt="Escultura de Diana en el jardín">
-    <img class="reveal" style="--x:518; --y:344.3; --w:160; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797306338/MOA7.jpg" alt="Camino de ladrillo con esculturas y edificio al fondo">
+  <!-- TIRA MOA -->
+  <section class="strip">
+    <div class="strip-track">
+      <div class="strip-group">
+        <img style="--r:1.3333" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341797/MOA1.jpg" alt="Esculturas del MOA sobre pallets azules">
+        <img style="--r:1.3333" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341797/MOA6.jpg" alt="Acceso y edificio del MOA">
+        <img style="--r:0.7503" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341796/MOA2.jpg" alt="Hileras de esculturas a los lados del camino">
+        <img style="--r:1.3333" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341797/MOA5.jpg" alt="Edificio del MOA">
+        <img style="--r:1.7807" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341796/MOA3.jpg" alt="Escultura de Diana en el jardín">
+        <img style="--r:1.3333" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341797/MOA7.jpg" alt="Camino de ladrillo con esculturas y edificio al fondo">
+        <img style="--r:0.561" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341796/MOA4.jpg" alt="Sendero del parque con una escultura">
+        <img style="--r:1.3333" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797341797/MOA8.jpg" alt="Vista general del predio">
+      </div>
+    </div>
   </section>
 
   <!-- 3. IMPLANTACIÓN -->
@@ -222,6 +225,71 @@
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold: 0.15 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---------- Tira MOA: duplica el grupo de fotos para que el recorrido sea continuo ----------
+  document.querySelectorAll('.strip-track').forEach(track => {
+    const copy = track.firstElementChild.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    track.appendChild(copy);
+  });
+
+  // ---------- Imán suave del scroll ----------
+  // Cuando el scroll se detiene cerca de una sección, la página la centra despacio.
+  // Cualquier gesto del usuario lo interrumpe. Solo en pantallas apaisadas.
+  (function () {
+    const RANGE = 0.2;       // distancia a la que actúa (0.2 = 20% del alto de la pantalla)
+    const DURATION = 1200;   // ms que tarda en acomodarse (más alto = más suave)
+    const WAIT = 180;        // ms sin movimiento antes de actuar
+
+    const wide = matchMedia('(min-aspect-ratio: 4/3)');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const sections = [...document.querySelectorAll('section')];
+    const ease = t => (1 - Math.cos(Math.PI * t)) / 2;
+    let timer = null, frame = null, expected = 0;
+
+    // Posición de scroll ideal para una sección, desde la posición actual
+    function targetFor(section, y) {
+      const u = innerWidth / 906, vh = innerHeight;
+      let top = section.offsetTop, height = section.offsetHeight;
+      // Sala de exhibición: cuenta solo el contenido, sin los márgenes blancos
+      if (section.classList.contains('experience')) { top += 76 * u; height -= 114 * u; }
+      // Si es más alta que la pantalla, se puede recorrer libremente por dentro
+      if (height >= vh) return Math.min(Math.max(y, top), top + height - vh);
+      return top + (height - vh) / 2;
+    }
+
+    function stop() { clearTimeout(timer); cancelAnimationFrame(frame); frame = null; }
+
+    function settle() {
+      if (!wide.matches || calm.matches) return;
+      const from = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      const to = sections
+        .map(s => Math.min(Math.max(targetFor(s, from), 0), max))
+        .reduce((a, b) => Math.abs(b - from) < Math.abs(a - from) ? b : a);
+      const distance = to - from;
+      if (Math.abs(distance) < 2 || Math.abs(distance) > innerHeight * RANGE) return;
+      expected = from;
+      let start = null;
+      const step = now => {
+        if (start === null) start = now;
+        const t = Math.min((now - start) / DURATION, 1);
+        expected = from + distance * ease(t);
+        scrollTo({ top: expected, behavior: 'instant' });
+        frame = t < 1 ? requestAnimationFrame(step) : null;
+      };
+      frame = requestAnimationFrame(step);
+    }
+
+    addEventListener('scroll', () => {
+      if (frame !== null) {
+        if (Math.abs(scrollY - expected) < 3) return;   // es el propio imán moviéndose
+        stop();                                         // lo movió el usuario (p. ej. con la barra)
+      }
+      clearTimeout(timer);
+      timer = setTimeout(settle, WAIT);
+    }, { passive: true });
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, stop, { passive: true }));
+  })();
 
   // ---------- Videos en loop con fundido entre el final y el reinicio ----------
   document.querySelectorAll('video.loop-fade').forEach(v => {
