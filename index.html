@@ -97,6 +97,16 @@
   .intro { aspect-ratio: 16 / 9; background: #e6e6e6; }
   .intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 
+  /* ---------- Collage MOA ----------
+     Posición (--x, --y) y ancho (--w) en unidades del diseño; el alto sale de la proporción
+     de cada foto (--r), así no se recortan. La separación entre fotos vecinas es siempre 10. */
+  .collage { aspect-ratio: 16 / 9; background: #fff; }
+  .collage img {
+    position: absolute; display: block;
+    left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u)); aspect-ratio: var(--r); object-fit: cover;
+  }
+
   /* ---------- 3. Implantación ---------- */
   .site { height: calc(427 * var(--u)); background: #f2f2b1; }
   .site-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
@@ -133,8 +143,6 @@
   .loop-fade { transition: opacity 0.8s ease; }
   .loop-fade.fading { opacity: 0; }
 
-  /* ---------- 6. Pie ---------- */
-  .footer { height: calc(219 * var(--u)); background: #fff; }
 
   /* ---------- Animación al hacer scroll ---------- */
   .reveal { opacity: 0; transform: translateY(calc(18 * var(--u))); transition: opacity .9s ease, transform .9s ease; }
@@ -160,6 +168,20 @@
     <p class="abs lead reveal" style="left:calc(58*var(--u)); bottom:calc(48*var(--u)); width:calc(300*var(--u));">
       Trasluz ilumina la contracara del museo. Rescata el patrimonio artístico de CABA que permanece almacenado y explora sus capas ocultas.
     </p>
+  </section>
+
+  <!-- COLLAGE MOA -->
+  <section class="collage">
+    <!-- Bloque izquierdo -->
+    <img class="reveal" style="--x:138; --y:53; --w:230; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797305510/MOA5.jpg" alt="Edificio del MOA">
+    <img class="reveal" style="--x:58; --y:235.5; --w:310; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797305511/MOA1.jpg" alt="Esculturas del MOA sobre pallets azules">
+    <!-- Bloque central -->
+    <img class="reveal" style="--x:378; --y:41; --w:130; --r:3/4" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797305509/MOA2.jpg" alt="Hileras de esculturas a los lados del camino">
+    <img class="reveal" style="--x:378; --y:224.3; --w:130; --r:335/597" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797305509/MOA4.jpg" alt="Sendero del parque con una escultura">
+    <!-- Bloque derecho -->
+    <img class="reveal" style="--x:518; --y:49; --w:120; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797305510/MOA6.jpg" alt="Acceso y edificio del MOA">
+    <img class="reveal" style="--x:518; --y:149; --w:330; --r:739/415" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797305509/MOA3.jpg" alt="Escultura de Diana en el jardín">
+    <img class="reveal" style="--x:518; --y:344.3; --w:160; --r:4/3" src="https://res.cloudinary.com/wvdv5xhd/image/upload/v1797305511/MOA7.jpg" alt="Camino de ladrillo con esculturas y edificio al fondo">
   </section>
 
   <!-- 3. IMPLANTACIÓN -->
@@ -193,11 +215,6 @@
     <video class="intro-video loop-fade" src="https://res.cloudinary.com/wvdv5xhd/video/upload/v1797262235/video-cierrelogo.mp4" autoplay muted playsinline preload="auto"></video>
   </section>
 
-  <!-- 7. PIE -->
-  <section class="footer">
-    <div class="abs mono" style="left:calc(304*var(--u)); top:calc(100*var(--u));">Patrimonio artístico<br>oculto</div>
-    <div class="abs logo" style="left:calc(462*var(--u)); top:calc(91*var(--u));">trasluz</div>
-  </section>
 
 <script>
   // Aparición suave de los elementos al entrar en pantalla
